@@ -11,8 +11,6 @@ const qs = data => {
 };
 
 const jqueryFunction = function(subject) {
-  let events = subject.events || {};
-
   if (subject && subject === subject.window)
     return {
       0: subject,
@@ -25,6 +23,7 @@ const jqueryFunction = function(subject) {
     0: subject,
 
     unbind(event, handler) {
+      let events = subject.events || {};
       let handlers = events[event] || [];
 
       if (handler) {
@@ -37,11 +36,13 @@ const jqueryFunction = function(subject) {
 
     },
     bind(event, handler) {
+      let events = subject.events || {};
       let current = events[event] || [];
       events[event] = current.concat(handler);
       subject.events = events;
     },
     triggerHandler(event, args) {
+      let events = subject.events || {};
       let handlers = events[event] || [];
       handlers.forEach(fn => {
         if (args && args[0] && args[0].type === undefined) {

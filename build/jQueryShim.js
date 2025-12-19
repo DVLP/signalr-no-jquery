@@ -11,8 +11,6 @@ var qs = function qs(data) {
 };
 
 var jqueryFunction = function jqueryFunction(subject) {
-  var events = subject.events || {};
-
   if (subject && subject === subject.window) return {
     0: subject,
     load: function load(handler) {
@@ -30,6 +28,7 @@ var jqueryFunction = function jqueryFunction(subject) {
     0: subject,
 
     unbind: function unbind(event, handler) {
+      var events = subject.events || {};
       var handlers = events[event] || [];
 
       if (handler) {
@@ -41,6 +40,7 @@ var jqueryFunction = function jqueryFunction(subject) {
       subject.events = events;
     },
     bind: function bind(event, handler) {
+      var events = subject.events || {};
       var current = events[event] || [];
       events[event] = current.concat(handler);
       subject.events = events;
@@ -48,6 +48,7 @@ var jqueryFunction = function jqueryFunction(subject) {
     triggerHandler: function triggerHandler(event, args) {
       var _this = this;
 
+      var events = subject.events || {};
       var handlers = events[event] || [];
       handlers.forEach(function (fn) {
         if (args && args[0] && args[0].type === undefined) {
