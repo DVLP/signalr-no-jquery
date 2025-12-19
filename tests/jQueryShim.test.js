@@ -1,4 +1,6 @@
-const {ajax} = require('../src/jQueryShim');
+const jqueryFunction = require('../src/jQueryShim');
+
+const { ajax } = jqueryFunction;
 
 let open, send, status, onload, setRequestHeader, response;
 function createXHRmock() {
@@ -39,3 +41,28 @@ cases.forEach(t =>
     
 })
     );
+
+test("Test that bind and triggerMessage use the shared object", () => {
+    const eventType = "eventType";
+    const log = [];
+
+    let sharedObject = {};
+
+    // capture the shared object early with jqueryFunction
+    const $connection1 = jqueryFunction(sharedObject);
+
+    // later capture the shared object again and bind a handler
+    const $connection2 = jqueryFunction(sharedObject);
+    $connection2.bind(eventType, (_, message) => {
+        log.push(`Bind captured message "${message}"`);
+    })
+
+    // finally, use the initially captures object to trigger a message
+    log.push(`Triggering handler with message "Test"`);
+    $connection1.triggerHandler(eventType, ["Test"])
+
+    expect(log).toStrictEqual([
+        `Triggering handler with message "Test"`,
+        `Bind captured message "Test"`
+    ])
+});
